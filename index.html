@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 velocidad al escribir - Feria de Logros</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  /* ===== PARTICULAS DE FONDO ===== */
+  .particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 50%;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* ===== CONTENEDOR PRINCIPAL ===== */
+  .game-container {
+    position: relative;
+    z-index: 1;
+    width: 95%;
+    max-width: 800px;
+    min-height: 500px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  /* ===== PANTALLAS ===== */
+  .screen {
+    display: none;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== MENU PRINCIPAL ===== */
+  .menu-title {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .menu-title h1 {
+    font-size: 2.5em;
+    font-weight: 900;
+    background: linear-gradient(135deg, #00d2ff, #7b2ff7, #ff6b6b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    letter-spacing: 2px;
+  }
+
+  .menu-title p {
+    color: rgba(255,255,255,0.5);
+    font-size: 0.95em;
+    margin-top: 5px;
+  }
+
+  .difficulty-section {
+    margin-top: 25px;
+  }
+
+  .difficulty-label {
+    font-size: 1em;
+    font-weight: 700;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 12px;
+    padding-left: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .difficulty-label .icon {
+    font-size: 1.2em;
+  }
+
+  .levels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 25px;
+  }
+
+  .level-btn {
+    position: relative;
+    padding: 18px 12px;
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.05);
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .level-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .level-btn:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+
+  .level-btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .level-btn.easy::before { background: linear-gradient(135deg, rgba(0,210,100,0.2), rgba(0,180,216,0.2)); }
+  .level-btn.medium::before { background: linear-gradient(135deg, rgba(255,165,0,0.2), rgba(255,200,0,0.2)); }
+  .level-btn.hard::before { background: linear-gradient(135deg, rgba(255,50,50,0.2), rgba(200,0,255,0.2)); }
+
+  .level-btn:hover::before { opacity: 1; }
+
+  .level-btn.easy:hover { border-color: #00d264; box-shadow: 0 10px 30px rgba(0,210,100,0.2); }
+  .level-btn.medium:hover { border-color: #ffa500; box-shadow: 0 10px 30px rgba(255,165,0,0.2); }
+  .level-btn.hard:hover { border-color: #ff3232; box-shadow: 0 10px 30px rgba(255,50,50,0.2); }
+
+  .level-btn .level-num {
+    font-size: 1.5em;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .level-btn .level-info {
+    font-size: 0.7em;
+    font-weight: 400;
+    opacity: 0.7;
+    display: block;
+  }
+
+  .level-btn .stars {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.85em;
+  }
+
+  /* ===== PANTALLA DE JUEGO ===== */
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .game-header .back-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 8px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 0.85em;
+    transition: all 0.3s ease;
+  }
+
+  .game-header .back-btn:hover {
+    background: rgba(255,255,255,0.2);
+  }
+
+  .game-stats {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+  }
+
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: white;
+    font-weight: 600;
+    font-size: 0.95em;
+  }
+
+  .stat .stat-icon {
+    font-size: 1.2em;
+  }
+
+  .lives-display {
+    display: flex;
+    gap: 4px;
+  }
+
+  .heart {
+    font-size: 1.4em;
+    transition: all 0.3s ease;
+  }
+
+  .heart.lost {
+    filter: grayscale(1) opacity(0.3);
+    transform: scale(0.8);
+  }
+
+  .timer-bar-container {
+    width: 100%;
+    height: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    margin-bottom: 25px;
+    overflow: hidden;
+  }
+
+  .timer-bar {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #00d2ff, #7b2ff7);
+    transition: width 0.1s linear;
+  }
+
+  .timer-bar.warning {
+    background: linear-gradient(90deg, #ff6b6b, #ff3232);
+  }
+
+  .word-display {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+    min-height: 90px;
+  }
+
+  .letter-box {
+    width: 60px;
+    height: 75px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2em;
+    font-weight: 800;
+    color: white;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #4facfe, #00f2fe);
+    box-shadow: 0 6px 20px rgba(79,172,254,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .letter-box::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(145deg, rgba(255,255,255,0.15), transparent);
+    border-radius: 14px;
+  }
+
+  .letter-box.correct {
+    background: linear-gradient(145deg, #00c853, #00e676);
+    box-shadow: 0 6px 20px rgba(0,200,83,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+    animation: popCorrect 0.3s ease;
+  }
+
+  .letter-box.incorrect {
+    background: linear-gradient(145deg, #ff1744, #ff5252);
+    box-shadow: 0 6px 20px rgba(255,23,68,0.4), inset 0 1px 0 rgba(255,255,255,0.2);
+    animation: shake 0.4s ease;
+  }
+
+  .letter-box.current {
+    border: 3px solid #fff;
+    box-shadow: 0 0 20px rgba(255,255,255,0.5), 0 6px 20px rgba(79,172,254,0.3);
+    transform: scale(1.08);
+  }
+
+  @keyframes popCorrect {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  .input-area {
+    text-align: center;
+    margin-bottom: 15px;
+  }
+
+  .word-input {
+    width: 100%;
+    max-width: 400px;
+    padding: 15px 25px;
+    font-size: 1.5em;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 700;
+    text-align: center;
+    background: rgba(255,255,255,0.08);
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 16px;
+    color: white;
+    outline: none;
+    transition: all 0.3s ease;
+    text-transform: lowercase;
+  }
+
+  .word-input:focus {
+    border-color: #4facfe;
+    box-shadow: 0 0 25px rgba(79,172,254,0.3);
+    background: rgba(255,255,255,0.12);
+  }
+
+  .word-input::placeholder {
+    color: rgba(255,255,255,0.3);
+    font-weight: 400;
+    font-size: 0.7em;
+  }
+
+  .word-hint {
+    text-align: center;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.85em;
+    margin-bottom: 15px;
+  }
+
+  .word-counter {
+    text-align: center;
+    color: rgba(255,255,255,0.5);
+    font-size: 0.85em;
+    margin-bottom: 10px;
+  }
+
+  .score-display {
+    text-align: center;
+    font-size: 1.1em;
+    color: rgba(255,255,255,0.7);
+    font-weight: 600;
+  }
+
+  .score-display span {
+    color: #4facfe;
+    font-size: 1.3em;
+  }
+
+  /* ===== PANTALLA RESULTADO ===== */
+  .result-screen {
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .result-icon {
+    font-size: 5em;
+    margin-bottom: 10px;
+    animation: bounceIn 0.6s ease;
+  }
+
+  @keyframes bounceIn {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.2); }
+    70% { transform: scale(0.9); }
+    100% { transform: scale(1); }
+  }
+
+  .result-title {
+    font-size: 2em;
+    font-weight: 900;
+    color: white;
+    margin-bottom: 5px;
+  }
+
+  .result-subtitle {
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 25px;
+  }
+
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+  }
+
+  .result-stat {
+    text-align: center;
+  }
+
+  .result-stat .value {
+    font-size: 2em;
+    font-weight: 900;
+    color: #4facfe;
+  }
+
+  .result-stat .label {
+    font-size: 0.8em;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .result-stars {
+    font-size: 2.5em;
+    margin-bottom: 25px;
+    letter-spacing: 8px;
+  }
+
+  .result-stars .star {
+    transition: all 0.3s ease;
+  }
+
+  .result-stars .star.earned {
+    color: #ffd700;
+    text-shadow: 0 0 15px rgba(255,215,0,0.5);
+  }
+
+  .result-stars .star.empty {
+    color: rgba(255,255,255,0.15);
+  }
+
+  .result-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 14px 30px;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 1em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    color: white;
+  }
+
+  .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #00c853, #00e676);
+  }
+
+  /* ===== GAME OVER ===== */
+  .gameover-icon {
+    font-size: 4em;
+    margin-bottom: 10px;
+  }
+
+  /* ===== COMBO DISPLAY ===== */
+  .combo-display {
+    text-align: center;
+    font-size: 1em;
+    font-weight: 700;
+    color: #ffd700;
+    min-height: 25px;
+    margin-bottom: 10px;
+  }
+
+  .combo-display.active {
+    animation: comboPulse 0.5s ease;
+  }
+
+  @keyframes comboPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  /* ===== WORD COMPLETE ANIMATION ===== */
+  .word-complete-flash {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,200,83,0.1);
+    pointer-events: none;
+    z-index: 100;
+    animation: flashFade 0.4s ease forwards;
+  }
+
+  @keyframes flashFade {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .game-container {
+      padding: 20px 15px;
+      border-radius: 18px;
+    }
+
+    .menu-title h1 {
+      font-size: 1.8em;
+    }
+
+    .levels-grid {
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+    }
+
+    .letter-box {
+      width: 48px;
+      height: 62px;
+      font-size: 1.5em;
+      border-radius: 10px;
+      gap: 5px;
+    }
+
+    .word-input {
+      font-size: 1.2em;
+      padding: 12px 20px;
+    }
+
+    .game-stats {
+      gap: 10px;
+    }
+
+    .result-stats {
+      gap: 15px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Partículas de fondo -->
+<div class="particles" id="particles"></div>
+
+<div class="game-container">
+
+  <!-- ===== PANTALLA MENU ===== -->
+  <div class="screen active" id="menuScreen">
+    <div class="menu-title">
+      <h1>⌨️  VELOCIDAD AL ESCRIBIR </h1>
+      <p>Feria de Logros — Pon a prueba tu velocidad escribiendo</p>
+    </div>
+
+    <div class="difficulty-section">
+      <div class="difficulty-label">
+        <span class="icon">🟢</span> FÁCIL
+      </div>
+      <div class="levels-grid" id="easyLevels"></div>
+    </div>
+
+    <div class="difficulty-section">
+      <div class="difficulty-label">
+        <span class="icon">🟡</span> MEDIO
+      </div>
+      <div class="levels-grid" id="mediumLevels"></div>
+    </div>
+
+    <div class="difficulty-section">
+      <div class="difficulty-label">
+        <span class="icon">🔴</span> DIFÍCIL
+      </div>
+      <div class="levels-grid" id="hardLevels"></div>
+    </div>
+  </div>
+
+  <!-- ===== PANTALLA JUEGO ===== -->
+  <div class="screen" id="gameScreen">
+    <div class="game-header">
+      <button class="back-btn" onclick="goToMenu()">← Menú</button>
+      <div class="game-stats">
+        <div class="stat">
+          <span class="stat-icon">🏆</span>
+          <span id="scoreDisplay">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-icon">⏱️</span>
+          <span id="timerText">0s</span>
+        </div>
+        <div class="stat">
+          <div class="lives-display" id="livesDisplay"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timer-bar-container">
+      <div class="timer-bar" id="timerBar"></div>
+    </div>
+
+    <div class="combo-display" id="comboDisplay"></div>
+
+    <div class="word-counter" id="wordCounter"></div>
+
+    <div class="word-display" id="wordDisplay"></div>
+
+    <div class="word-hint" id="wordHint"></div>
+
+    <div class="input-area">
+      <input type="text" class="word-input" id="wordInput" placeholder="Escribe la palabra aquí..." autocomplete="off" autofocus>
+    </div>
+
+    <div class="score-display">
+      Puntuación: <span id="currentScore">0</span>
+    </div>
+  </div>
+
+  <!-- ===== PANTALLA RESULTADO ===== -->
+  <div class="screen" id="resultScreen">
+    <div class="result-screen">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <div class="result-title" id="resultTitle">¡Nivel Completado!</div>
+      <div class="result-subtitle" id="resultSubtitle">¡Excelente trabajo!</div>
+      <div class="result-stars" id="resultStars"></div>
+      <div class="result-stats">
+        <div class="result-stat">
+          <div class="value" id="finalScore">0</div>
+          <div class="label">Puntos</div>
+        </div>
+        <div class="result-stat">
+          <div class="value" id="finalAccuracy">0%</div>
+          <div class="label">Precisión</div>
+        </div>
+        <div class="result-stat">
+          <div class="value" id="finalWords">0</div>
+          <div class="label">Palabras</div>
+        </div>
+        <div class="result-stat">
+          <div class="value" id="finalCombo">0</div>
+          <div class="label">Max Combo</div>
+        </div>
+      </div>
+      <div class="result-buttons">
+        <button class="btn btn-secondary" onclick="goToMenu()">🏠 Menú</button>
+        <button class="btn btn-primary" onclick="retryLevel()">🔄 Reintentar</button>
+        <button class="btn btn-success" id="nextLevelBtn" onclick="nextLevel()">➡️ Siguiente</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===== CONFIGURACIÓN DE NIVELES =====
+const LEVELS = {
+  1:  { difficulty: 'easy',   words: ['sol', 'mar', 'pan', 'luz', 'rio', 'flor', 'pie', 'ojo'], time: 8,  hint: 'Palabras cortas' },
+  2:  { difficulty: 'easy',   words: ['casa', 'gato', 'mesa', 'pato', 'libro', 'arbol', 'nube', 'perro'], time: 8,  hint: 'Palabras de 4-5 letras' },
+  3:  { difficulty: 'easy',   words: ['juego', 'fiesta', 'campo', 'piedra', 'cielo', 'verde', 'fuego', 'nieve'], time: 7,  hint: 'Palabras comunes' },
+  4:  { difficulty: 'easy',   words: ['zapato', 'ventana', 'caballo', 'manzana', 'palabra', 'cuchara', 'pelota', 'camino'], time: 7,  hint: 'Un poco más largas' },
+  5:  { difficulty: 'medium', words: ['elefante', 'guitarra', 'estrella', 'ventana', 'bosque', 'montaña', 'planeta', 'delfin'], time: 7,  hint: 'Palabras de 7-8 letras' },
+  6:  { difficulty: 'medium', words: ['computadora', 'telefono', 'universo', 'mariposa', 'chocolate', 'ventisca', 'corriendo'], time: 7,  hint: 'Palabras largas' },
+  7:  { difficulty: 'medium', words: ['aventura', 'brillante', 'cascada', 'diamante', 'energia', 'fantasia', 'galeria'], time: 6,  hint: 'Mayor velocidad requerida' },
+  8:  { difficulty: 'hard',   words: ['extraordinario', 'maravilloso', 'conocimiento', 'responsable', 'importante', 'dificultad'], time: 4,  hint: '¡Palabras complejas!' },
+  9:  { difficulty: 'hard',   words: ['electrodomestico', 'internacional', 'comunicacion', 'temperatura', 'voluntariado', 'naturaleza'], time: 4,  hint: 'Muy rápidas' },
+  10: { difficulty: 'hard',   words: ['extraordinariamente', 'constitucional', 'internacionalmente', 'desproporcionado', 'electromagnetismo', 'paralelepipedo'], time: 4,  hint: '¡Nivel experto!' }
+};
+
+// ===== ESTADO DEL JUEGO =====
+let gameState = {
+  currentLevel: 1,
+  lives: 3,
+  score: 0,
+  currentWordIndex: 0,
+  currentWord: '',
+  typedIndex: 0,
+  totalWords: 0,
+  correctWords: 0,
+  wrongLetters: 0,
+  totalLettersTyped: 0,
+  maxCombo: 0,
+  combo: 0,
+  timeLeft: 0,
+  maxTime: 0,
+  timerInterval: null,
+  unlockedLevels: [1],
+  levelStars: {}
+};
+
+// Cargar progreso guardado
+function loadProgress() {
+  try {
+    const saved = localStorage.getItem('speedtype_progress');
+    if (saved) {
+      const data = JSON.parse(saved);
+      gameState.unlockedLevels = data.unlockedLevels || [1];
+      gameState.levelStars = data.levelStars || {};
+    }
+  } catch(e) {}
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem('speedtype_progress', JSON.stringify({
+      unlockedLevels: gameState.unlockedLevels,
+      levelStars: gameState.levelStars
+    }));
+  } catch(e) {}
+}
+
+// ===== PARTÍCULAS DE FONDO =====
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 40; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (Math.random() * 8 + 5) + 's';
+    p.style.animationDelay = (Math.random() * 5) + 's';
+    p.style.width = p.style.height = (Math.random() * 4 + 2) + 'px';
+    container.appendChild(p);
+  }
+}
+
+// ===== CONSTRUCCIÓN DEL MENÚ =====
+function buildMenu() {
+  loadProgress();
+
+  const easyContainer = document.getElementById('easyLevels');
+  const mediumContainer = document.getElementById('mediumLevels');
+  const hardContainer = document.getElementById('hardLevels');
+
+  easyContainer.innerHTML = '';
+  mediumContainer.innerHTML = '';
+  hardContainer.innerHTML = '';
+
+  for (let i = 1; i <= 10; i++) {
+    const level = LEVELS[i];
+    const btn = document.createElement('button');
+    btn.className = `level-btn ${level.difficulty}`;
+
+    const unlocked = gameState.unlockedLevels.includes(i);
+    const stars = gameState.levelStars[i] || 0;
+    const starsHtml = unlocked ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) : '🔒';
+
+    btn.innerHTML = `
+      <span class="level-num">${i}</span>
+      <span class="level-info">${level.difficulty === 'easy' ? 'Fácil' : level.difficulty === 'medium' ? 'Medio' : 'Difícil'}</span>
+      <span class="stars">${starsHtml}</span>
+    `;
+
+    if (unlocked) {
+      btn.onclick = () => startLevel(i);
+    } else {
+      btn.style.opacity = '0.4';
+      btn.style.cursor = 'not-allowed';
+    }
+
+    if (level.difficulty === 'easy') easyContainer.appendChild(btn);
+    else if (level.difficulty === 'medium') mediumContainer.appendChild(btn);
+    else hardContainer.appendChild(btn);
+  }
+}
+
+// ===== INICIAR NIVEL =====
+function startLevel(levelNum) {
+  gameState.currentLevel = levelNum;
+  gameState.lives = 3;
+  gameState.score = 0;
+  gameState.currentWordIndex = 0;
+  gameState.typedIndex = 0;
+  gameState.totalWords = LEVELS[levelNum].words.length;
+  gameState.correctWords = 0;
+  gameState.wrongLetters = 0;
+  gameState.totalLettersTyped = 0;
+  gameState.maxCombo = 0;
+  gameState.combo = 0;
+  gameState.maxTime = LEVELS[levelNum].time;
+  gameState.timeLeft = LEVELS[levelNum].time;
+
+  showScreen('gameScreen');
+  updateLives();
+  loadWord();
+  updateTimerBar();
+}
+
+// ===== CARGAR PALABRA =====
+function loadWord() {
+  const level = LEVELS[gameState.currentLevel];
+
+  if (gameState.currentWordIndex >= level.words.length) {
+    endLevel(true);
+    return;
+  }
+
+  gameState.currentWord = level.words[gameState.currentWordIndex];
+  gameState.typedIndex = 0;
+
+  document.getElementById('wordCounter').textContent =
+    `Palabra ${gameState.currentWordIndex + 1} de ${gameState.totalWords}`;
+
+  document.getElementById('wordHint').textContent =
+    `💡 ${level.hint} — Tiempo: ${gameState.maxTime}s por palabra`;
+
+  renderLetterBoxes();
+
+  const input = document.getElementById('wordInput');
+  input.value = '';
+  input.focus();
+
+  // Reiniciar timer
+  clearInterval(gameState.timerInterval);
+  gameState.timeLeft = gameState.maxTime;
+  updateTimerBar();
+  startTimer();
+}
+
+// ===== RENDERIZAR CASILLAS DE LETRAS =====
+function renderLetterBoxes() {
+  const display = document.getElementById('wordDisplay');
+  display.innerHTML = '';
+
+  for (let i = 0; i < gameState.currentWord.length; i++) {
+    const box = document.createElement('div');
+    box.className = 'letter-box';
+    box.textContent = gameState.currentWord[i];
+    box.id = `letter-${i}`;
+
+    if (i < gameState.typedIndex) {
+      // Ya tipeada correctamente
+      box.classList.add('correct');
+    } else if (i === gameState.typedIndex) {
+      box.classList.add('current');
+    }
+
+    display.appendChild(box);
+  }
+}
+
+// ===== TIMER =====
+function startTimer() {
+  gameState.timerInterval = setInterval(() => {
+    gameState.timeLeft -= 0.1;
+    updateTimerBar();
+
+    if (gameState.timeLeft <= 0) {
+      clearInterval(gameState.timerInterval);
+      loseLife();
+    }
+  }, 100);
+}
+
+function updateTimerBar() {
+  const bar = document.getElementById('timerBar');
+  const pct = Math.max(0, (gameState.timeLeft / gameState.maxTime) * 100);
+  bar.style.width = pct + '%';
+
+  if (pct < 30) {
+    bar.classList.add('warning');
+  } else {
+    bar.classList.remove('warning');
+  }
+
+  document.getElementById('timerText').textContent = Math.max(0, gameState.timeLeft).toFixed(1) + 's';
+}
+
+// ===== INPUT DEL JUGADOR =====
+document.getElementById('wordInput').addEventListener('input', function(e) {
+  const typed = this.value.toLowerCase().trim();
+  const target = gameState.currentWord.toLowerCase();
+
+  // Actualizar casillas según lo tipeado
+  updateLetterBoxes(typed, target);
+
+  // Verificar si completó la palabra
+  if (typed === target) {
+    wordCompleted();
+  }
+
+  // Si el jugador escribe mal, marcar en rojo
+  if (typed.length > 0) {
+    for (let i = 0; i < typed.length; i++) {
+      if (typed[i] !== target[i]) {
+        const box = document.getElementById(`letter-${i}`);
+        if (box) {
+          box.classList.add('incorrect');
+          gameState.wrongLetters++;
+        }
+      }
+    }
+  }
+});
+
+function updateLetterBoxes(typed, target) {
+  gameState.totalLettersTyped = typed.length;
+
+  for (let i = 0; i < target.length; i++) {
+    const box = document.getElementById(`letter-${i}`);
+    if (!box) continue;
+
+    box.className = 'letter-box';
+
+    if (i < typed.length) {
+      if (typed[i] === target[i]) {
+        box.classList.add('correct');
+      } else {
+        box.classList.add('incorrect');
+      }
+    } else if (i === typed.length) {
+      box.classList.add('current');
+    }
+  }
+}
+
+// ===== PALABRA COMPLETADA =====
+function wordCompleted() {
+  clearInterval(gameState.timerInterval);
+
+  gameState.correctWords++;
+  gameState.combo++;
+
+  if (gameState.combo > gameState.maxCombo) {
+    gameState.maxCombo = gameState.combo;
+  }
+
+  // Calcular puntos
+  const basePoints = 100;
+  const timeBonus = Math.round((gameState.timeLeft / gameState.maxTime) * 50);
+  const comboBonus = gameState.combo * 10;
+  const wordPoints = basePoints + timeBonus + comboBonus;
+
+  gameState.score += wordPoints;
+
+  document.getElementById('scoreDisplay').textContent = gameState.score;
+  document.getElementById('currentScore').textContent = gameState.score;
+
+  // Combo display
+  if (gameState.combo > 1) {
+    const comboEl = document.getElementById('comboDisplay');
+    comboEl.textContent = `🔥 Combo x${gameState.combo}! +${comboBonus} bonus`;
+    comboEl.classList.remove('active');
+    void comboEl.offsetWidth;
+    comboEl.classList.add('active');
+  }
+
+  // Flash verde
+  const flash = document.createElement('div');
+  flash.className = 'word-complete-flash';
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 400);
+
+  // Siguiente palabra
+  gameState.currentWordIndex++;
+  setTimeout(() => {
+    loadWord();
+  }, 500);
+}
+
+// ===== PERDER VIDA =====
+function loseLife() {
+  gameState.lives--;
+  gameState.combo = 0;
+  updateLives();
+
+  if (gameState.lives <= 0) {
+    endLevel(false);
+  } else {
+    // Siguiente palabra
+    gameState.currentWordIndex++;
+    setTimeout(() => {
+      loadWord();
+    }, 500);
+  }
+}
+
+function updateLives() {
+  const display = document.getElementById('livesDisplay');
+  display.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const heart = document.createElement('span');
+    heart.className = 'heart';
+    heart.textContent = i < gameState.lives ? '❤️' : '🖤';
+    if (i >= gameState.lives) heart.classList.add('lost');
+    display.appendChild(heart);
+  }
+}
+
+// ===== FIN DEL NIVEL =====
+function endLevel(completed) {
+  clearInterval(gameState.timerInterval);
+
+  const accuracy = gameState.totalLettersTyped > 0
+    ? Math.round(((gameState.totalLettersTyped - gameState.wrongLetters) / gameState.totalLettersTyped) * 100)
+    : 0;
+
+  const stars = completed ? (
+    gameState.lives === 3 ? 3 : gameState.lives === 2 ? 2 : 1
+  ) : 0;
+
+  // Guardar progreso
+  if (completed) {
+    const currentStars = gameState.levelStars[gameState.currentLevel] || 0;
+    if (stars > currentStars) {
+      gameState.levelStars[gameState.currentLevel] = stars;
+    }
+    const nextLevel = gameState.currentLevel + 1;
+    if (nextLevel <= 10 && !gameState.unlockedLevels.includes(nextLevel)) {
+      gameState.unlockedLevels.push(nextLevel);
+    }
+    saveProgress();
+  }
+
+  // Mostrar resultado
+  document.getElementById('resultIcon').textContent = completed ? '🏆' : '💔';
+  document.getElementById('resultTitle').textContent = completed ? '¡Nivel Completado!' : '¡Game Over!';
+  document.getElementById('resultSubtitle').textContent = completed ?
+    (stars === 3 ? '¡Perfecto! ¡3 vidas restantes!' : stars === 2 ? '¡Muy bien! 2 vidas restantes.' : '¡Completado! 1 vida restante.') :
+    'No te rindas, ¡inténtalo de nuevo!';
+
+  document.getElementById('finalScore').textContent = gameState.score;
+  document.getElementById('finalAccuracy').textContent = accuracy + '%';
+  document.getElementById('finalWords').textContent = gameState.correctWords + '/' + gameState.totalWords;
+  document.getElementById('finalCombo').textContent = 'x' + gameState.maxCombo;
+
+  // Estrellas
+  const starsEl = document.getElementById('resultStars');
+  starsEl.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const star = document.createElement('span');
+    star.className = 'star ' + (i < stars ? 'earned' : 'empty');
+    star.textContent = '⭐';
+    starsEl.appendChild(star);
+  }
+
+  // Botón siguiente nivel
+  const nextBtn = document.getElementById('nextLevelBtn');
+  if (completed && gameState.currentLevel < 10) {
+    nextBtn.style.display = 'inline-block';
+    nextBtn.textContent = '➡️ Siguiente Nivel';
+  } else {
+    nextBtn.style.display = 'none';
+  }
+
+  showScreen('resultScreen');
+}
+
+// ===== NAVEGACIÓN =====
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+function goToMenu() {
+  clearInterval(gameState.timerInterval);
+  buildMenu();
+  showScreen('menuScreen');
+}
+
+function retryLevel() {
+  startLevel(gameState.currentLevel);
+}
+
+function nextLevel() {
+  if (gameState.currentLevel < 10) {
+    startLevel(gameState.currentLevel + 1);
+  }
+}
+
+// ===== TECLAS ESPECIALES =====
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    const gameScreen = document.getElementById('gameScreen');
+    if (gameScreen.classList.contains('active')) {
+      goToMenu();
+    }
+  }
+});
+
+// ===== INICIALIZACIÓN =====
+createParticles();
+buildMenu();
+</script>
+</body>
+</html>
